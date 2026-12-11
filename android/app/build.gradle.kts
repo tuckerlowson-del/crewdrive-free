@@ -35,6 +35,10 @@ android {
     namespace = "app.roadroom"
     compileSdk = 35
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId = "app.roadroom"
         minSdk = 24
