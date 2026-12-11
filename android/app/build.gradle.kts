@@ -10,6 +10,7 @@ val roadroomWebFiles = listOf(
     "index.html",
     "app.mjs",
     "core.mjs",
+    "map.mjs",
     "styles.css",
     "sw.js",
     "manifest.webmanifest",
@@ -27,7 +28,7 @@ val syncRoadroomWebAssets = tasks.register<Sync>("syncRoadroomWebAssets") {
         }
     }
     from(repoRoot) { include(roadroomWebFiles) }
-    into(layout.buildDirectory.dir("generated/roadroomAssets"))
+    into(layout.buildDirectory.dir("generated/roadroomAssets/www"))
 }
 
 android {
