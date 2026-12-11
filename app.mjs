@@ -1,4 +1,5 @@
 import { acceptGpsFix, normalizeCar, routePolyline, tripDistanceMeters } from './core.mjs';
+import { RoadroomMap } from './map.mjs';
 
 const KEYS = { cars: 'roadroom:v1:cars', trips: 'roadroom:v1:trips' };
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -10,6 +11,7 @@ let cars = load(KEYS.cars, []);
 let trips = load(KEYS.trips, []);
 let watchId = null;
 let currentTrip = null;
+const mapView = new RoadroomMap({ canvas: $('#map-canvas'), status: $('#map-status') });
 
 function load(key, fallback) {
   try {
@@ -67,7 +69,10 @@ function renderTrips() {
       const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); polyline.setAttribute('points', line); svg.append(polyline);
       const coordinates = line.split(' ');
       for (const index of [0, coordinates.length - 1]) { const [x, y] = coordinates[index].split(','); const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', '4'); svg.append(c); }
-      const caption = document.createElement('figcaption'); const label = document.createElement('strong'); label.textContent = formatDate(trip.startedAt); const dist = document.createElement('span'); dist.textContent = `${formatDistance(distance)} · recorded route`; caption.append(label, dist); figure.append(svg, caption); routeGallery.append(figure);
+      const caption = document.createElement('figcaption'); const label = document.createElement('strong'); label.textContent = formatDate(trip.startedAt); const dist = document.createElement('span'); dist.textContent = `${formatDistance(distance)} · recorded route`; caption.append(label, dist);
+      const viewMap = document.createElement('button'); viewMap.type = 'button'; viewMap.className = 'map-route-button'; viewMap.textContent = 'View on map';
+      viewMap.addEventListener('click', () => { if (mapView.showRoute(trip.points)) $('#map-canvas').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+      figure.append(svg, caption, viewMap); routeGallery.append(figure);
     }
   }
 }
@@ -123,6 +128,24 @@ $('#start-trip').addEventListener('click', () => {
   }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
 });
 $('#stop-trip').addEventListener('click', () => stopTrip(true));
+
+$('#show-my-location').addEventListener('click', event => {
+  const button = event.currentTarget;
+  if (!navigator.geolocation) { $('#map-status').textContent = 'This browser does not provide location access.'; return; }
+  if (!window.isSecureContext) { $('#map-status').textContent = 'Location access requires HTTPS; localhost is also allowed.'; return; }
+  button.disabled = true;
+  $('#map-status').textContent = 'Requesting one location fix. Your browser may ask you to grant permission.';
+  navigator.geolocation.getCurrentPosition(position => {
+    button.disabled = false;
+    mapView.showLocation({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+    $('#map-canvas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, error => {
+    button.disabled = false;
+    $('#map-status').textContent = error.code === 1 ? 'Location permission was denied. No location was shown.' : 'Current location is unavailable right now. Your saved trips are unchanged.';
+  }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+});
+$('#map-zoom-in').addEventListener('click', () => mapView.setZoom(1));
+$('#map-zoom-out').addEventListener('click', () => mapView.setZoom(-1));
 
 const dialog = $('#confirm-dialog');
 function askClear() { if (trips.length) dialog.showModal(); }
