@@ -1,0 +1,17 @@
+.privacy-tools {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 35rem;
+  width: 100%;
+}
+.privacy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.privacy-actions .button { min-height: 2.75rem; }
+#backup-status { margin: 0; max-width: 42rem; line-height: 1.45; }
+@media (max-width: 700px) {
+  .privacy-tools { max-width: none; }
+  .privacy-actions .button { flex: 1 1 9rem; }
+}
