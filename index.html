@@ -9,6 +9,81 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="backup.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Roadroom home"><span class="brand-mark">R</span><span>ROADROOM<small>YOUR DRIVE. YOUR DATA.</small></span></a>
+    <span class="local-badge"><i></i> LOCAL ONLY</span>
+  </header>
+  <main id="home">
+    <section class="hero">
+      <p class="eyebrow">THE QUIET CORNER OF CAR CULTURE</p>
+      <h1>Keep the roads<br><em>worth remembering.</em></h1>
+      <p class="hero-copy">Your garage and real-world drives, kept on this device. No feed, no trackers, no pretend convoy.</p>
+      <a class="button button-light" href="#trip">Log a drive <span aria-hidden="true">↓</span></a>
+      <div class="hero-orbit" aria-hidden="true"><div class="orbit-line"></div><div class="orbit-dot"></div><div class="orbit-sun"></div></div>
+      <span class="hero-coordinate" aria-hidden="true">PRIVATE BY DEFAULT · ALWAYS YOURS</span>
+    </section>
+
+    <section class="section garage-section" id="garage">
+      <div class="section-heading"><div><p class="eyebrow">01 / YOUR MACHINES</p><h2>The garage</h2></div><span class="section-note">Saved on this device</span></div>
+      <form id="car-form" class="car-form">
+        <label>Make<input name="make" maxlength="40" placeholder="e.g. Mazda" required autocomplete="off"></label>
+        <label>Model<input name="model" maxlength="50" placeholder="e.g. MX-5" required autocomplete="off"></label>
+        <label class="year-field">Year<input name="year" type="number" min="1886" max="2100" inputmode="numeric" placeholder="Optional"></label>
+        <label class="color-field">Color<input name="color" maxlength="30" placeholder="Optional" autocomplete="off"></label>
+        <button class="button button-dark add-car" type="submit">Add to garage <span aria-hidden="true">+</span></button>
+      </form>
+      <p id="garage-message" class="form-message" role="status"></p>
+      <div id="garage-list" class="garage-list" aria-live="polite"></div>
+      <p id="garage-empty" class="empty-note">No cars yet. Add the one you love—or the one that keeps asking for parts.</p>
+    </section>
+
+    <section class="section trip-section" id="trip">
+      <div class="section-heading"><div><p class="eyebrow">02 / OUT THERE, OFFLINE HERE</p><h2>Drive journal</h2></div><span class="section-note">GPS needs permission</span></div>
+      <div class="trip-panel">
+        <div class="trip-intro"><div class="signal-icon" aria-hidden="true"><span></span><span></span><span></span></div><div><h3>Record a real drive</h3><p>Location is read only after you tap start. Points stay in this browser; nothing is uploaded.</p></div></div>
+        <div class="trip-actions"><button id="start-trip" class="button button-accent" type="button">Start GPS trip <span aria-hidden="true">↗</span></button><button id="stop-trip" class="button button-outline" type="button" disabled>Stop &amp; save</button></div>
+        <p id="trip-status" class="trip-status" role="status">Ready when you are. GPS may be unavailable over plain HTTP or indoors.</p>
+        <div id="live-stats" class="stats-row" hidden><div><strong id="live-distance">0 m</strong><span>distance recorded</span></div><div><strong id="live-points">0</strong><span>GPS fixes kept</span></div></div>
+      </div>
+      <div class="subheading"><h3>Past drives</h3><button id="clear-trips" class="text-button" type="button" hidden>Clear trip history</button></div>
+      <div id="trip-list" class="trip-list" aria-live="polite"></div>
+      <p id="trips-empty" class="empty-note">Your road log starts here. No sample routes, promise.</p>
+    </section>
+
+    <section class="section explore-section" id="explore">
+      <div class="section-heading"><div><p class="eyebrow">03 / YOUR LINES, NOT A LIVE MAP</p><h2>Road sketches</h2></div><span class="section-note">From your recorded GPS only</span></div>
+      <p class="section-copy">A simple route sketch, drawn from points you recorded yourself. It is not a map and does not show other drivers or road names.</p>
+      <div id="route-gallery" class="route-gallery"></div>
+      <p id="routes-empty" class="empty-note">Record a drive with at least two good GPS fixes and its path will appear here.</p>
+    </section>
+
+    <section class="privacy-strip">
+      <div><p class="eyebrow">YOUR PRIVACY, NO FINE PRINT</p><h2>Ghost mode is the default.</h2><p>There is no account, server, live location sharing, social feed, or analytics. Clear trip history to erase saved routes from this browser.</p></div>
+      <div class="privacy-tools">
+        <div class="privacy-actions"><button id="export-backup" class="button button-dark" type="button">Download backup</button><button id="import-backup" class="button button-outline" type="button">Restore backup</button><button id="privacy-clear" class="button button-outline" type="button">Clear saved trips</button></div>
+        <input id="backup-file" type="file" accept="application/json,.json" hidden>
+        <p id="backup-status" class="form-message" role="status">Backups include exact GPS tracks. Keep exported files private.</p>
+      </div>
+    </section>
+  </main>
+  <footer><span>ROADROOM / A small, honest beginning.</span><a href="README.md">How it works</a><span>NO TELEMETRY · NO MAP API</span></footer>
+  <dialog id="confirm-dialog" class="confirm-dialog"><form method="dialog"><p id="confirm-copy">Clear all saved trips from this device?</p><div class="dialog-actions"><button class="button button-outline" value="cancel">Keep them</button><button id="confirm-yes" class="button button-dark" value="confirm">Clear trips</button></div></form></dialog>
+</body>
+</html><!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101511">
+  <meta name="description" content="A private, offline-first garage and GPS trip journal for car people.">
+  <title>Roadroom — your garage, your roads</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.mjs"></script>
 </head>
 <body>
