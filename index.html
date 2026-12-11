@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101511">
-  <meta name="description" content="A private, offline-first garage and GPS trip journal for car people.">
+  <meta name="roadroom-tile-url" content="https://tile.openstreetmap.org/{z}/{x}/{y}.png">
+  <meta name="description" content="A private garage and GPS trip journal with opt-in OpenStreetMap views. Your trips stay on this device.">
   <title>Roadroom — your garage, your roads</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -14,13 +15,13 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#home" aria-label="Roadroom home"><span class="brand-mark">R</span><span>ROADROOM<small>YOUR DRIVE. YOUR DATA.</small></span></a>
-    <span class="local-badge"><i></i> LOCAL ONLY</span>
+    <span class="local-badge"><i></i> LOCAL DATA</span>
   </header>
   <main id="home">
     <section class="hero">
       <p class="eyebrow">THE QUIET CORNER OF CAR CULTURE</p>
       <h1>Keep the roads<br><em>worth remembering.</em></h1>
-      <p class="hero-copy">Your garage and real-world drives, kept on this device. No feed, no trackers, no pretend convoy.</p>
+      <p class="hero-copy">Your garage and real-world drives stay on this device. Open a map only when you choose; its tile requests reveal the viewed area and your IP to OpenStreetMap.</p>
       <a class="button button-light" href="#trip">Log a drive <span aria-hidden="true">↓</span></a>
       <div class="hero-orbit" aria-hidden="true"><div class="orbit-line"></div><div class="orbit-dot"></div><div class="orbit-sun"></div></div>
       <span class="hero-coordinate" aria-hidden="true">PRIVATE BY DEFAULT · ALWAYS YOURS</span>
@@ -54,18 +55,31 @@
     </section>
 
     <section class="section explore-section" id="explore">
-      <div class="section-heading"><div><p class="eyebrow">03 / YOUR LINES, NOT A LIVE MAP</p><h2>Road sketches</h2></div><span class="section-note">From your recorded GPS only</span></div>
-      <p class="section-copy">A simple route sketch, drawn from points you recorded yourself. It is not a map and does not show other drivers or road names.</p>
+      <div class="section-heading"><div><p class="eyebrow">03 / YOUR RECORDED ROADS</p><h2>Road map</h2></div><span class="section-note">OpenStreetMap tiles</span></div>
+      <p class="section-copy">View real road maps with a route you recorded, or request your current location. No route search, traffic layer, or other drivers.</p>
       <div id="route-gallery" class="route-gallery"></div>
-      <p id="routes-empty" class="empty-note">Record a drive with at least two good GPS fixes and its path will appear here.</p>
+      <p id="routes-empty" class="empty-note">Record a drive with at least two good GPS fixes and choose “View on map” to see its real route.</p>
+      <div class="map-tools" aria-label="Map controls">
+        <button id="show-my-location" class="button button-accent" type="button">Show my location</button>
+        <button id="map-zoom-in" class="button button-outline" type="button" aria-label="Zoom in">+</button>
+        <button id="map-zoom-out" class="button button-outline" type="button" aria-label="Zoom out">−</button>
+      </div>
+      <div id="map-canvas" class="map-canvas" role="region" aria-label="OpenStreetMap showing your chosen recorded route or permitted location" tabindex="0">
+        <div class="map-tiles" aria-hidden="true"></div>
+        <svg class="map-overlay" aria-hidden="true"></svg>
+        <p class="map-empty">Choose a recorded drive or request location access to load map tiles.</p>
+        <p class="map-attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></p>
+      </div>
+      <p id="map-status" class="map-status" role="status" aria-live="polite">No location is shown until you select a saved drive or tap “Show my location”.</p>
+      <p class="map-disclosure">Map tiles load on demand from the configured tile service (OpenStreetMap by default). Requests expose your IP address, this site’s origin, and the map area you view. Your GPS fix and recorded route are drawn in this browser and are not sent to the tile server. There are no offline tile downloads or service-worker tile caching; your browser’s normal HTTP cache follows the tile server’s rules. Offline, your saved data remains available but the road map may be blank.</p>
     </section>
 
     <section class="privacy-strip">
-      <div><p class="eyebrow">YOUR PRIVACY, NO FINE PRINT</p><h2>Ghost mode is the default.</h2><p>There is no account, server, live location sharing, social feed, or analytics. Clear trip history to erase saved routes from this browser.</p></div>
+      <div><p class="eyebrow">YOUR PRIVACY, NO FINE PRINT</p><h2>Ghost mode is the default.</h2><p>No Roadroom account or route upload. If you open a map, OpenStreetMap receives standard tile requests that reveal your IP and the area being viewed. Clear trip history to erase saved routes from this browser.</p></div>
       <button id="privacy-clear" class="button button-outline" type="button">Clear saved trips</button>
     </section>
   </main>
-  <footer><span>ROADROOM / A small, honest beginning.</span><a href="README.md">How it works</a><span>NO TELEMETRY · NO MAP API</span></footer>
+  <footer><span>ROADROOM / A small, honest beginning.</span><a href="README.md">How it works</a><span>NO TRACK UPLOAD · MAPS OPT-IN</span></footer>
   <dialog id="confirm-dialog" class="confirm-dialog"><form method="dialog"><p id="confirm-copy">Clear all saved trips from this device?</p><div class="dialog-actions"><button class="button button-outline" value="cancel">Keep them</button><button id="confirm-yes" class="button button-dark" value="confirm">Clear trips</button></div></form></dialog>
 </body>
 </html>
