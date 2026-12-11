@@ -133,8 +133,8 @@ public final class MainActivity extends Activity {
         pendingLocationOrigin = origin;
 
         new AlertDialog.Builder(this)
-                .setTitle("Allow this trip to use GPS?")
-                .setMessage("Roadroom will record location only while you run an active trip. The route stays on this device and is not uploaded.")
+                .setTitle("Allow Roadroom to use GPS?")
+                .setMessage("Roadroom uses your location when you request it, including for the map or an active trip. Recorded routes stay on this device and are not uploaded. Map tile requests reveal the viewed area and your IP to the map provider.")
                 .setNegativeButton("Not now", (dialog, which) -> clearPendingLocation(false))
                 .setPositiveButton("Continue", (dialog, which) -> continueLocationOptIn())
                 .setOnCancelListener(dialog -> clearPendingLocation(false))
